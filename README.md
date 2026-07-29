@@ -25,8 +25,10 @@ Multi-frame animation (playback and animated GIF) was not verified — no sample
 
 ## 요구 사항 / Requirements
 
-- **Windows** (MinGW-w64 gcc 권장) — GUI와 파일 API가 Win32 기준임.  
-  **Windows** (MinGW-w64 gcc recommended) — GUI and file APIs are Win32.
+- **CLI** (`resis-convert`): Windows (MinGW-w64) 또는 Linux / macOS.  
+  **CLI** (`resis-convert`): Windows (MinGW-w64) or Linux / macOS.
+- **GUI** (`resis-view`): **Windows만 지원** (Win32). Linux·macOS·WSL에서는 빌드되지 않음.  
+  **GUI** (`resis-view`): **Windows only** (Win32). Not built on Linux, macOS, or WSL.
 - **zlib** 개발 패키지 (헤더 + `libz`)  
   **zlib** development package (headers + `libz`)
 
@@ -36,7 +38,7 @@ Multi-frame animation (playback and animated GIF) was not verified — no sample
 # MSYS2 (MINGW64)
 pacman -S mingw-w64-x86_64-zlib
 
-# Debian / Ubuntu (CLI만 포팅할 때 참고)
+# Debian / Ubuntu
 sudo apt install zlib1g-dev
 
 # macOS
@@ -62,7 +64,7 @@ make ZLIB_CFLAGS="-I/path/include" ZLIB_LIBS="-L/path/lib -lz"
 ```
 ReSIS-X/
 ├── include/sis.h          # public API
-├── src/                   # decoder, CLI, Win32 viewer
+├── src/                   # decoder, CLI, platform helpers, Win32 viewer
 ├── samples/               # tiny .sis / .bmp fixtures
 ├── Makefile
 ├── build.bat
@@ -84,21 +86,35 @@ build.bat
 make
 ```
 
-생성물 / outputs: `decode_sis.exe`, `sis_image_viewer.exe`
+Windows 생성물 / Windows outputs: `resis-convert.exe`, `resis-view.exe`  
+POSIX(Linux·macOS·WSL) 생성물 / POSIX outputs: `resis-convert`만 — GUI는 Windows 전용  
+POSIX (Linux / macOS / WSL) outputs: `resis-convert` only — GUI is Windows-only
+
+```bash
+# Linux / macOS / WSL — CLI only (no resis-view)
+sudo apt install zlib1g-dev   # Debian/Ubuntu
+make
+./resis-convert --file samples/walk1.sis
+```
 
 ---
 
 ## 사용법 / Usage
 
 ```bat
-decode_sis.exe --file samples\walk1.sis
-decode_sis.exe --dir  samples
-decode_sis.exe --all
+resis-convert.exe --file samples\walk1.sis
+resis-convert.exe --dir  samples
+```
+
+```bash
+./resis-convert --file samples/walk1.sis
+./resis-convert --dir  samples
 ```
 
 ```bat
-sis_image_viewer.exe
-sis_image_viewer.exe samples\walk1.sis
+rem Windows only
+resis-view.exe
+resis-view.exe samples\walk1.sis
 ```
 
 경로는 Win32처럼 `wchar_t`로 다룸. CLI 메시지는 UTF-8(`printf` + `SetConsoleOutputCP`). GUI 문자열은 `L"..."` wide 리터럴임.  
