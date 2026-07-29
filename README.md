@@ -14,7 +14,7 @@ A small C toolkit that decodes proprietary `.sis` (SAF/SIS) image containers fro
 |---|--------|---------|
 | CLI | `.sis` → GIF89a 일괄 변환 | Batch `.sis` → GIF89a |
 | GUI | 프레임 미리보기·재생·단일 프레임 저장 | Preview, play, save one frame |
-| 팔레트 | 인접 BMP → 마스터 팔레트 폴백 | Neighboring BMP, then master palette |
+| 팔레트 | 내장 마스터 팔레트 고정 | Always the bundled master palette |
 | 의존성 | 시스템 **zlib** (`-lz`) | System **zlib** (`-lz`) |
 
 다중 프레임 애니메이션(재생·애니메이션 GIF)은 해당 샘플 `.sis`가 없어 확인해 보지 못했음.
@@ -135,9 +135,9 @@ The `.sis` format splits what would normally be one zlib/DEFLATE stream:
 
 The decoder measures chunk 11, rebuilds a raw DEFLATE block (`BFINAL=1`, `BTYPE=2`), and inflates with `inflateInit2(..., -15)`.
 
-팔레트는 컨테이너에 없음. `같은이름.bmp` → 같은 폴더의 동일 해상도 8-bit BMP → 내장 마스터 팔레트 순임.
+팔레트는 컨테이너에 없음. 항상 내장 마스터 팔레트를 씀.
 
-Palettes are not stored in the container. Resolution order: same-named `.bmp`, then any matching 8-bit BMP in the folder, then the bundled master palette.
+Palettes are not stored in the container. The bundled master palette is always used.
 
 ---
 

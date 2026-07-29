@@ -1,4 +1,4 @@
-/* Fallback 256-color palette (BGRA) used when no matching BMP is nearby. */
+/* Bundled 256-color palette (BGRA) used for all .sis images. */
 #ifndef MASTER_PALETTE_H
 #define MASTER_PALETTE_H
 

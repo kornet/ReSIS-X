@@ -295,119 +295,15 @@ unsigned char *sis_inflate_frame(const unsigned char *chunk4, int chunk4_len,
 /* Palette                                                                    */
 /* -------------------------------------------------------------------------- */
 
-static int load_bmp_palette(const wchar_t *path, int want_w, int want_h,
-                            unsigned char *out_rgb)
-{
-    FILE *f;
-    unsigned char header[54];
-    unsigned char bmp_pal[1024];
-    int bpp, bmp_w, bmp_h, i;
-
-    f = sis_wfopen(path, L"rb");
-    if (!f)
-        return 0;
-
-    if (fread(header, 1, 54, f) != 54) {
-        fclose(f);
-        return 0;
-    }
-
-    bpp   = header[28] | (header[29] << 8);
-    bmp_w = header[18] | (header[19] << 8) | (header[20] << 16) | (header[21] << 24);
-    bmp_h = header[22] | (header[23] << 8) | (header[24] << 16) | (header[25] << 24);
-    /* BMP height can be negative (top-down); compare absolute size. */
-    if (bmp_h < 0)
-        bmp_h = -bmp_h;
-
-    if (bpp != 8 || bmp_w != want_w || bmp_h != want_h) {
-        fclose(f);
-        return 0;
-    }
-
-    if (fread(bmp_pal, 1, 1024, f) != 1024) {
-        fclose(f);
-        return 0;
-    }
-    fclose(f);
-
-    /* BMP stores BGRA; we want RGB. */
-    for (i = 0; i < 256; i++) {
-        out_rgb[i * 3]     = bmp_pal[i * 4 + 2];
-        out_rgb[i * 3 + 1] = bmp_pal[i * 4 + 1];
-        out_rgb[i * 3 + 2] = bmp_pal[i * 4];
-    }
-    return 1;
-}
-
-typedef struct {
-    int w, h;
-    unsigned char *out_rgb;
-    int found;
-} PaletteScan;
-
-static int palette_bmp_cb(const wchar_t *full_path, const wchar_t *name,
-                          int is_dir, void *userdata)
-{
-    PaletteScan *scan = userdata;
-    const wchar_t *ext;
-
-    (void)full_path;
-    if (is_dir)
-        return 0;
-
-    ext = wcsrchr(name, L'.');
-    if (!ext || sis_wcsicmp(ext, L".bmp") != 0)
-        return 0;
-
-    if (load_bmp_palette(full_path, scan->w, scan->h, scan->out_rgb)) {
-        scan->found = 1;
-        return 1;
-    }
-    return 0;
-}
-
 void sis_resolve_palette(const wchar_t *sis_path, int w, int h, unsigned char *out_rgb)
 {
-    wchar_t dir[SIS_PATH_MAX];
-    wchar_t stem[SIS_PATH_MAX];
-    wchar_t bmp_path[SIS_PATH_MAX];
-    wchar_t *slash;
-    wchar_t *ext;
-    PaletteScan scan;
     int i;
 
-    wcsncpy(dir, sis_path, SIS_PATH_MAX - 1);
-    dir[SIS_PATH_MAX - 1] = L'\0';
-    slash = wcsrchr(dir, L'\\');
-    if (!slash)
-        slash = wcsrchr(dir, L'/');
-    if (slash)
-        *slash = L'\0';
-    else
-        wcscpy(dir, L".");
+    (void)sis_path;
+    (void)w;
+    (void)h;
 
-    wcsncpy(stem, sis_path, SIS_PATH_MAX - 1);
-    stem[SIS_PATH_MAX - 1] = L'\0';
-    ext = wcsrchr(stem, L'.');
-    if (ext)
-        *ext = L'\0';
-
-    /* Prefer foo.bmp next to foo.sis */
-    sis_snwprintf(bmp_path, SIS_PATH_MAX, L"%s.bmp", stem);
-    bmp_path[SIS_PATH_MAX - 1] = L'\0';
-    if (load_bmp_palette(bmp_path, w, h, out_rgb))
-        return;
-
-    /* Otherwise any 8-bit BMP in the same folder with matching dimensions. */
-    scan.w = w;
-    scan.h = h;
-    scan.out_rgb = out_rgb;
-    scan.found = 0;
-    sis_dir_foreach(dir, palette_bmp_cb, &scan);
-    if (scan.found)
-        return;
-
-    /* Last resort: hard-coded master palette (also BGRA). */
+    /* Always use the bundled master palette (stored as BGRA). */
     for (i = 0; i < 256; i++) {
         out_rgb[i * 3]     = MASTER_PALETTE[i * 4 + 2];
         out_rgb[i * 3 + 1] = MASTER_PALETTE[i * 4 + 1];

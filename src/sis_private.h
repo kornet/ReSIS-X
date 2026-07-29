@@ -71,7 +71,7 @@ unsigned char *sis_inflate_frame(const unsigned char *chunk4, int chunk4_len,
                                  const unsigned char *chunk11, int chunk11_len,
                                  int bits_in_chunk11, int expected_len);
 
-/* Pick an RGB palette: same-named BMP, then any matching BMP nearby, then master. */
+/* Fill out_rgb with the bundled master palette (RGB triplets). */
 void sis_resolve_palette(const wchar_t *sis_path, int w, int h, unsigned char *out_rgb);
 
 #endif /* SIS_PRIVATE_H */
