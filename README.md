@@ -14,6 +14,7 @@ A small C toolkit that decodes proprietary `.sis` (SAF/SIS) image containers fro
 |---|--------|---------|
 | CLI | `.sis` → GIF89a 일괄 변환 | Batch `.sis` → GIF89a |
 | GUI | 프레임 미리보기·재생·단일 프레임 저장 | Preview, play, save one frame |
+| Imagine | 선택적 `.plg` 플러그인 (애니메이션) | Optional Imagine `.plg` (animation) |
 | 팔레트 | 내장 마스터 팔레트 고정 | Always the bundled master palette |
 | 의존성 | 시스템 **zlib** (`-lz`) | System **zlib** (`-lz`) |
 
@@ -65,6 +66,7 @@ make ZLIB_CFLAGS="-I/path/include" ZLIB_LIBS="-L/path/lib -lz"
 ReSIS-X/
 ├── include/sis.h          # public API
 ├── src/                   # decoder, CLI, platform helpers, Win32 viewer
+├── plugin/imagine/        # optional Imagine viewer .plg (embeds decoder)
 ├── samples/               # tiny .sis / .bmp fixtures
 ├── Makefile
 ├── build.bat
@@ -72,6 +74,11 @@ ReSIS-X/
 └── README.md
 ```
 
+### Imagine 플러그인 / Imagine plugin
+
+Windows에서 `plugin\imagine\build.bat`으로 `SIS.plg` 또는 `SIS.plg64`를 만든 뒤, Imagine의 Plugin 폴더에 복사하면 `.sis` / `.saf`를 열고 멀티프레임 애니메이션을 재생할 수 있음. ReSIS-X CLI/GUI와 별개이며 디코더를 플러그인 DLL에 정적 내장함.
+
+On Windows, run `plugin\imagine\build.bat` to build `SIS.plg` or `SIS.plg64`, then copy it into Imagine’s Plugin folder to open `.sis` / `.saf` (including multi-frame animation). Independent of the CLI/GUI; the decoder is statically linked into the plugin DLL.
 ---
 
 ## 빌드 / Build
@@ -147,9 +154,9 @@ Palettes are not stored in the container. The bundled master palette is always u
 
 I wanted to reopen old `.sis` files I’d kept, but no usable decryption or conversion tool turned up. The only path was to install the BREW platform of that era, swap in a `BREW.dll` that could convert `.sis`, and view the images there.
 
-PC에서 직접 풀고자 zlib로 디코딩을 시도했지만 실패. `BREW.dll`의 변환 함수를 FFI로 불러 복호화하던 중, DLL 안의 zlib 관련 디컴파일된 소스에서 스트림이 나뉘어 있다는 단서를 얻었고, 그 실마리를 바탕으로 이 프로그램을 썼음.
+PC에서 직접 풀고자 zlib로 디코딩을 시도했지만 실패. `BREW.dll`의 변환 함수를 파이썬에서 FFI로 불러 복호화하던 중, DLL 안의 zlib 관련 디컴파일된 소스에서 스트림이 나뉘어 있다는 단서를 얻었고, 그 실마리를 바탕으로 이 프로그램을 썼음.
 
-Decoding with zlib alone on the PC failed. Calling `BREW.dll`’s conversion routine through FFI worked; studying the zlib-related decompiled code inside that DLL revealed the split-stream layout. That insight became this toolkit.
+Decoding with zlib alone on the PC failed. Calling `BREW.dll`’s conversion routine through Python FFI worked; studying the zlib-related decompiled code inside that DLL revealed the split-stream layout. That insight became this toolkit.
 
 ---
 
